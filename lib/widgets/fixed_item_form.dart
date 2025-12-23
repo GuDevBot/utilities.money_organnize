@@ -142,38 +142,104 @@ class _FixedItemFormState extends State<FixedItemForm> {
               const SizedBox(height: 16),
               Row(
                 children: [
+                  // JUROS ocupa metade da linha
                   Expanded(
-                    flex: 3,
+                    flex: 5, // Dá um pouco mais de espaço
                     child: TextFormField(
-                      controller: _keyController,
-                      decoration: InputDecoration(
-                        labelText: l10n.name,
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (v) =>
-                          v == null || v.isEmpty ? l10n.requiredField : null,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: _valueController,
+                      controller: _interestController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
+                        signed: true,
                       ),
                       decoration: InputDecoration(
-                        labelText: l10n.baseValue,
-                        prefixText: 'R\$ ',
+                        labelText: l10n.interestRate, // "Juros/Taxa (%)"
+                        hintText: '+10',
                         border: OutlineInputBorder(),
+                        isDense: true, // Ajuda a economizar altura vertical
                       ),
                       onChanged: (_) => setState(() {}),
-                      validator: (v) =>
-                          (v == null ||
-                              v.isEmpty ||
-                              double.tryParse(v.replaceAll(',', '.')) == null)
-                          ? l10n.invalidValue
-                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 16), // Espaço de respiro
+                  // FREQUÊNCIA ocupa a outra metade
+                  Expanded(
+                    flex: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.every,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 30,
+                                child: TextFormField(
+                                  controller: _recurrencePeriodController,
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    isCollapsed: true,
+                                    border: InputBorder.none,
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButtonFormField<PeriodicityUnit>(
+                                  value: _selectedUnit,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration.collapsed(
+                                    hintText: '',
+                                  ),
+                                  items: [
+                                    DropdownMenuItem(
+                                      value: PeriodicityUnit.days,
+                                      child: Text(
+                                        l10n.days,
+                                        style: TextStyle(fontSize: 13),
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: PeriodicityUnit.months,
+                                      child: Text(
+                                        l10n.months,
+                                        style: TextStyle(fontSize: 13),
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: PeriodicityUnit.years,
+                                      child: Text(
+                                        l10n.years,
+                                        style: TextStyle(fontSize: 13),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      setState(() => _selectedUnit = v);
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

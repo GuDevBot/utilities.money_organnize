@@ -105,11 +105,11 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     final controller = TextEditingController(text: field.value.toString());
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${l10n.edit} ${field.key}'), 
+        title: Text('${l10n.edit} ${field.key}'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -122,7 +122,9 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
           ),
           TextButton(
             onPressed: () {
-              final val = double.tryParse(controller.text.replaceAll(',', '.')) ?? field.value;
+              final val =
+                  double.tryParse(controller.text.replaceAll(',', '.')) ??
+                  field.value;
               _addCustomField(
                 field.key,
                 val,
@@ -142,13 +144,13 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
 
   void _openAddDialog(CustomField field) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     final controller = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${l10n.add} ${field.key}'), 
+        title: Text('${l10n.add} ${field.key}'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -182,9 +184,9 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
   void _editName() {
     // 1. Acessa o dicionário
     final l10n = AppLocalizations.of(context)!;
-    
+
     final controller = TextEditingController(text: _currentItem.name);
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -279,18 +281,28 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.totalRevenue,
-                        style: TextStyle(
-                          color: Colors.green,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          l10n.totalRevenue,
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Text(
-                        '+ R\$ ${revenue.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          color: Colors.green,
-                          fontWeight: FontWeight.bold,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 0,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '+ R\$ ${revenue.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ],
