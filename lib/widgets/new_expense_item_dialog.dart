@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 class NewExpenseItemDialog extends StatefulWidget {
   final Function({required String name}) onAddItem;
@@ -28,19 +29,21 @@ class _NewExpenseItemDialogState extends State<NewExpenseItemDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AlertDialog(
-      title: const Text('Nova Atividade / Veículo'),
+      title: Text(l10n.newActivity),
       content: Form(
         key: _formKey,
         child: TextFormField(
           controller: _nameController,
-          decoration: const InputDecoration(labelText: 'Nome (Ex: Uber, Venda de Bolos)'),
-          validator: (value) => (value == null || value.isEmpty) ? 'O nome é obrigatório.' : null,
+          decoration: InputDecoration(labelText: l10n.newActivityHint),
+          validator: (value) => (value == null || value.isEmpty) ? l10n.requiredField : null,
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-        FilledButton(onPressed: _submit, child: const Text('Criar')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _submit, child: Text(l10n.create)),
       ],
     );
   }

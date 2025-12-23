@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+// Importe a localização gerada
+import '../l10n/app_localizations.dart';
+
 import '../managers/expense_manager.dart';
+import '../managers/language_manager.dart'; // Importe o language manager
 import '../models/expense_item.dart';
 import '../widgets/expense_list.dart';
 import 'financial_summary_screen.dart';
@@ -17,8 +21,8 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0; 
 
   final List<Widget> _widgetOptions = <Widget>[
-    const ExpenseList(), // Tela 1: Lista de Atividades
-    const FinancialSummaryScreen(), // Tela 2: Resumo Geral
+    const ExpenseList(), 
+    const FinancialSummaryScreen(), 
   ];
 
   void _onItemTapped(int index) {
@@ -27,18 +31,15 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
-  // Função corrigida para abrir o diálogo
   void _openNewItemDialog() {
     showDialog(
       context: context,
       builder: (ctx) => NewExpenseItemDialog(
         onAddItem: ({required String name}) {
-          // Cria a nova atividade
           final newItem = ExpenseItem(
             id: DateTime.now().toString(),
             name: name,
           );
-          // Adiciona ao gerenciador de estado
           Provider.of<ExpenseManager>(context, listen: false).addExpenseItem(newItem);
         },
       ),
@@ -47,35 +48,57 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _selectedIndex == 0 ? 'Minhas Atividades' : 'Performance Geral';
+    // Pega as traduções atuais
+    final l10n = AppLocalizations.of(context)!;
+    
+    // Título dinâmico
+    final title = _selectedIndex == 0 ? l10n.myActivities : l10n.generalPerformance;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          // MENU DE IDIOMAS
+          PopupMenuButton<Locale>(
+            icon: const Icon(Icons.language),
+            onSelected: (Locale locale) {
+              Provider.of<LanguageManager>(context, listen: false).changeLanguage(locale);
+            },
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<Locale>>[
+              const PopupMenuItem<Locale>(
+                value: Locale('pt', 'BR'),
+                child: Row(children: [Text('🇧🇷 Português')]),
+              ),
+              const PopupMenuItem<Locale>(
+                value: Locale('en', ''),
+                child: Row(children: [Text('🇺🇸 English')]),
+              ),
+            ],
+          ),
+        ],
       ),
       
       body: _widgetOptions.elementAt(_selectedIndex), 
 
-      // Botão flutuante só aparece na tela de lista (índice 0)
       floatingActionButton: _selectedIndex == 0 
           ? FloatingActionButton.extended(
               onPressed: _openNewItemDialog,
-              label: const Text('Nova Atividade'),
+              label: Text(l10n.newActivity), // Texto traduzido
               icon: const Icon(Icons.add),
             )
           : null, 
           
       bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
+        items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: Icon(Icons.list_alt),
-            label: 'Atividades',
+            icon: const Icon(Icons.list_alt),
+            label: l10n.myActivities, // Texto traduzido
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.pie_chart),
-            label: 'Resumo',
+            icon: const Icon(Icons.pie_chart),
+            label: l10n.generalPerformance, // Texto traduzido
           ),
         ],
         currentIndex: _selectedIndex,

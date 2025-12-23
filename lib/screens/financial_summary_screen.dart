@@ -2,18 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../managers/expense_manager.dart';
 import '../widgets/summary_card.dart';
+import '../widgets/monthly_chart.dart';
+import '../l10n/app_localizations.dart'; 
 
 class FinancialSummaryScreen extends StatelessWidget {
   const FinancialSummaryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     final expenseManager = Provider.of<ExpenseManager>(context);
     final items = expenseManager.items;
 
-    if (items.isEmpty) return const Center(child: Text('Nenhuma atividade cadastrada.'));
+    if (items.isEmpty) return Center(child: Text(l10n.noActivity));
 
-    // Consolida dados de TODAS as atividades (Uber, Bolos, etc.)
     double totalRevenue = 0;
     double totalCost = 0;
 
@@ -25,15 +28,17 @@ class FinancialSummaryScreen extends StatelessWidget {
     final totalProfit = totalRevenue - totalCost;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Saúde Financeira Geral')),
+      appBar: AppBar(title: Text(l10n.financialHealth)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Card Principal
+            MonthlyChart(items: items),
+            const SizedBox(height: 24),
+
             SummaryCard(
-              title: totalProfit >= 0 ? 'Lucro Real Consolidado' : 'Prejuízo Consolidado',
+              title: totalProfit >= 0 ? l10n.consolidatedProfit : l10n.consolidatedLoss,
               value: 'R\$ ${totalProfit.abs().toStringAsFixed(2)}',
               icon: totalProfit >= 0 ? Icons.thumb_up_alt : Icons.warning_amber_rounded,
               color: totalProfit >= 0 ? Colors.green.shade800 : Colors.red.shade800,
@@ -44,7 +49,7 @@ class FinancialSummaryScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: SummaryCard(
-                    title: 'Receitas',
+                    title: l10n.totalRevenue, // Traduzido
                     value: 'R\$ ${totalRevenue.toStringAsFixed(0)}',
                     icon: Icons.arrow_upward,
                     color: Colors.green,
@@ -53,7 +58,7 @@ class FinancialSummaryScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: SummaryCard(
-                    title: 'Custos Totais',
+                    title: l10n.totalCosts, // Traduzido
                     value: 'R\$ ${totalCost.toStringAsFixed(0)}',
                     icon: Icons.arrow_downward,
                     color: Colors.red,
@@ -63,7 +68,7 @@ class FinancialSummaryScreen extends StatelessWidget {
             ),
             
             const SizedBox(height: 24),
-            const Text('Por Atividade:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(l10n.byActivity, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), // Traduzido
             const Divider(),
 
             ...items.map((item) {

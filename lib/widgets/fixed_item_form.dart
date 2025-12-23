@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import '../models/custom_field.dart';
+import '../l10n/app_localizations.dart';
 
 class FixedItemForm extends StatefulWidget {
   final Function(
-    String key, 
-    double value, 
-    CustomFieldType type, 
-    int recurrencePeriod, 
-    PeriodicityUnit recurrenceUnit
-  ) onAdd;
+    String key,
+    double value,
+    CustomFieldType type,
+    int recurrencePeriod,
+    PeriodicityUnit recurrenceUnit,
+    double interestRate, // Novo parâmetro
+  )
+  onAdd;
 
   const FixedItemForm({super.key, required this.onAdd});
 
@@ -21,6 +24,9 @@ class _FixedItemFormState extends State<FixedItemForm> {
   final _keyController = TextEditingController();
   final _valueController = TextEditingController();
   final _recurrencePeriodController = TextEditingController(text: '1');
+  final _interestController = TextEditingController(
+    text: '0',
+  ); // Controlador de Juros
 
   CustomFieldType _selectedType = CustomFieldType.cost;
   PeriodicityUnit _selectedUnit = PeriodicityUnit.months;
@@ -30,22 +36,29 @@ class _FixedItemFormState extends State<FixedItemForm> {
     _keyController.dispose();
     _valueController.dispose();
     _recurrencePeriodController.dispose();
+    _interestController.dispose();
     super.dispose();
   }
 
   double _calculateMonthlyPreview() {
-    final value = double.tryParse(_valueController.text.replaceAll(',', '.')) ?? 0.0;
+    final value =
+        double.tryParse(_valueController.text.replaceAll(',', '.')) ?? 0.0;
     final period = int.tryParse(_recurrencePeriodController.text) ?? 1;
-    
+    final interest =
+        double.tryParse(_interestController.text.replaceAll(',', '.')) ?? 0.0;
+
     if (period == 0) return 0.0;
+
+    // Aplica juros antes de dividir
+    final totalWithInterest = value * (1 + (interest / 100));
 
     switch (_selectedUnit) {
       case PeriodicityUnit.days:
-        return (value / period) * 30;
+        return (totalWithInterest / period) * 30;
       case PeriodicityUnit.months:
-        return value / period;
+        return totalWithInterest / period;
       case PeriodicityUnit.years:
-        return value / (period * 12);
+        return totalWithInterest / (period * 12);
     }
   }
 
@@ -54,23 +67,28 @@ class _FixedItemFormState extends State<FixedItemForm> {
       final key = _keyController.text.trim();
       final value = double.parse(_valueController.text.replaceAll(',', '.'));
       final period = int.parse(_recurrencePeriodController.text);
+      final interest = double.parse(
+        _interestController.text.replaceAll(',', '.'),
+      );
 
-      widget.onAdd(key, value, _selectedType, period, _selectedUnit);
+      widget.onAdd(key, value, _selectedType, period, _selectedUnit, interest);
 
       _keyController.clear();
       _valueController.clear();
       _recurrencePeriodController.text = '1';
+      _interestController.text = '0';
       setState(() {
         _selectedType = CustomFieldType.cost;
         _selectedUnit = PeriodicityUnit.months;
       });
-      
+
       FocusScope.of(context).unfocus();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final monthlyPreview = _calculateMonthlyPreview();
     final isCost = _selectedType == CustomFieldType.cost;
 
@@ -88,27 +106,32 @@ class _FixedItemFormState extends State<FixedItemForm> {
                 children: [
                   Expanded(
                     child: SegmentedButton<CustomFieldType>(
-                      segments: const [
-                        ButtonSegment(value: CustomFieldType.cost, label: Text('Despesa'), icon: Icon(Icons.money_off)),
-                        ButtonSegment(value: CustomFieldType.income, label: Text('Ganho'), icon: Icon(Icons.attach_money)),
+                      segments: [
+                        ButtonSegment(
+                          value: CustomFieldType.cost,
+                          label: Text(l10n.expense),
+                          icon: Icon(Icons.money_off),
+                        ),
+                        ButtonSegment(
+                          value: CustomFieldType.income,
+                          label: Text(l10n.income),
+                          icon: Icon(Icons.attach_money),
+                        ),
                       ],
                       selected: {_selectedType},
                       onSelectionChanged: (Set<CustomFieldType> newSelection) {
-                        setState(() {
-                          _selectedType = newSelection.first;
-                        });
+                        setState(() => _selectedType = newSelection.first);
                       },
                       style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.resolveWith<Color?>(
-                          (states) {
-                            if (states.contains(WidgetState.selected)) {
-                              return _selectedType == CustomFieldType.cost 
-                                ? Colors.red.shade100 
-                                : Colors.green.shade100;
-                            }
-                            return null;
-                          },
-                        ),
+                        backgroundColor:
+                            WidgetStateProperty.resolveWith<Color?>((states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return _selectedType == CustomFieldType.cost
+                                    ? Colors.red.shade100
+                                    : Colors.green.shade100;
+                              }
+                              return null;
+                            }),
                       ),
                     ),
                   ),
@@ -121,8 +144,12 @@ class _FixedItemFormState extends State<FixedItemForm> {
                     flex: 3,
                     child: TextFormField(
                       controller: _keyController,
-                      decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
-                      validator: (v) => v == null || v.isEmpty ? 'Nome obrigatório' : null,
+                      decoration: InputDecoration(
+                        labelText: l10n.name,
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (v) =>
+                          v == null || v.isEmpty ? l10n.requiredField : null,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -130,10 +157,21 @@ class _FixedItemFormState extends State<FixedItemForm> {
                     flex: 2,
                     child: TextFormField(
                       controller: _valueController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Valor Total', prefixText: 'R\$ ', border: OutlineInputBorder()),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.baseValue,
+                        prefixText: 'R\$ ',
+                        border: OutlineInputBorder(),
+                      ),
                       onChanged: (_) => setState(() {}),
-                      validator: (v) => (v == null || v.isEmpty || double.tryParse(v.replaceAll(',', '.')) == null) ? 'Inválido' : null,
+                      validator: (v) =>
+                          (v == null ||
+                              v.isEmpty ||
+                              double.tryParse(v.replaceAll(',', '.')) == null)
+                          ? l10n.invalidValue
+                          : null,
                     ),
                   ),
                 ],
@@ -142,15 +180,42 @@ class _FixedItemFormState extends State<FixedItemForm> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Text('A cada:', style: TextStyle(fontWeight: FontWeight.w500)),
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _interestController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.interestRate,
+                        hintText: '+10 ou -5',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    l10n.every,
+                    style: TextStyle(fontWeight: FontWeight.w500),
+                  ),
                   const SizedBox(width: 10),
                   SizedBox(
-                    width: 60,
+                    width: 50,
                     child: TextFormField(
                       controller: _recurrencePeriodController,
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(vertical: 10)),
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      ),
                       onChanged: (_) => setState(() {}),
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
@@ -160,15 +225,33 @@ class _FixedItemFormState extends State<FixedItemForm> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
+                    flex: 2,
                     child: DropdownButtonFormField<PeriodicityUnit>(
                       value: _selectedUnit,
-                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10)),
-                      items: const [
-                        DropdownMenuItem(value: PeriodicityUnit.days, child: Text('Dias')),
-                        DropdownMenuItem(value: PeriodicityUnit.months, child: Text('Meses')),
-                        DropdownMenuItem(value: PeriodicityUnit.years, child: Text('Anos')),
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: PeriodicityUnit.days,
+                          child: Text(l10n.days),
+                        ),
+                        DropdownMenuItem(
+                          value: PeriodicityUnit.months,
+                          child: Text(l10n.months),
+                        ),
+                        DropdownMenuItem(
+                          value: PeriodicityUnit.years,
+                          child: Text(l10n.years),
+                        ),
                       ],
-                      onChanged: (v) { if (v != null) setState(() => _selectedUnit = v); },
+                      onChanged: (v) {
+                        if (v != null) setState(() => _selectedUnit = v);
+                      },
                     ),
                   ),
                 ],
@@ -177,29 +260,36 @@ class _FixedItemFormState extends State<FixedItemForm> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  // CORREÇÃO AQUI: withOpacity -> withValues
-                  color: isCost 
-                    ? Colors.red.withValues(alpha: 0.1) 
-                    : Colors.green.withValues(alpha: 0.1),
+                  color: isCost
+                      ? Colors.red.withValues(alpha: 0.1)
+                      : Colors.green.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isCost 
-                      ? Colors.red.withValues(alpha: 0.3) 
-                      : Colors.green.withValues(alpha: 0.3)
+                    color: isCost
+                        ? Colors.red.withValues(alpha: 0.3)
+                        : Colors.green.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: isCost ? Colors.red.shade700 : Colors.green.shade700),
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: isCost
+                          ? Colors.red.shade700
+                          : Colors.green.shade700,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         monthlyPreview > 0
-                            ? 'Isso equivale a R\$ ${monthlyPreview.toStringAsFixed(2)} por mês.'
-                            : 'Preencha o valor e a frequência.',
+                            ? 'R\$ ${monthlyPreview.toStringAsFixed(2)} ${l10n.monthlyWithTax}'
+                            : l10n.fillValues,
                         style: TextStyle(
-                          color: isCost ? Colors.red.shade800 : Colors.green.shade800,
+                          color: isCost
+                              ? Colors.red.shade800
+                              : Colors.green.shade800,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -212,8 +302,10 @@ class _FixedItemFormState extends State<FixedItemForm> {
               FilledButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.add),
-                label: const Text('Adicionar Item Fixo'),
-                style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+                label: Text(l10n.save),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
               ),
             ],
           ),

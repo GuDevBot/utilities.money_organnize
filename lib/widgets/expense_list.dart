@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../managers/expense_manager.dart';
 import '../screens/expense_detail_screen.dart';
+import '../l10n/app_localizations.dart';
 
 class ExpenseList extends StatelessWidget {
   const ExpenseList({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final expenseManager = Provider.of<ExpenseManager>(context);
     final expenseItems = expenseManager.items;
 
     if (expenseItems.isEmpty) {
-      return const Center(child: Text('Nenhuma atividade cadastrada.'));
+      return Center(child: Text(l10n.noActivity));
     }
 
     return ListView.builder(
@@ -33,7 +36,7 @@ class ExpenseList extends StatelessWidget {
             title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold)),
             // Mostra o Lucro Real do mês em vez do valor total do carro
             subtitle: Text(
-              'Lucro este mês: R\$ ${monthlyProfit.toStringAsFixed(2)}',
+              '${l10n.profitThisMonth} R\$ ${monthlyProfit.toStringAsFixed(2)}',
               style: TextStyle(
                 color: monthlyProfit >= 0 ? Colors.green.shade700 : Colors.red.shade700,
                 fontWeight: FontWeight.w500
