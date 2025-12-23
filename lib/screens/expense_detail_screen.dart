@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 
-import '../widgets/custom_field_form.dart';
-
 import '../models/expense_item.dart';
 import '../models/custom_field.dart';
+
+import '../widgets/custom_field_form.dart';
 
 import 'fixed_items_screen.dart';
 

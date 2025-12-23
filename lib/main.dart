@@ -1,15 +1,15 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
-// Importações de Localização
-import 'l10n/app_localizations.dart'; 
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_localizations.dart'; 
+
 import 'managers/expense_manager.dart';
-import 'managers/language_manager.dart'; // Importe o novo manager
+import 'managers/language_manager.dart';
+
 import 'screens/main_screen.dart';
 
 Future<void> main() async {

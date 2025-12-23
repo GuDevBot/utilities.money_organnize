@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../models/custom_field.dart';
+
 import '../l10n/app_localizations.dart';
+
+import '../models/custom_field.dart';
 
 enum VariableType { cost, income }
 

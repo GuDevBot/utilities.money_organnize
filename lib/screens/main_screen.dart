@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-// Importe a localização gerada
+
 import '../l10n/app_localizations.dart';
 
 import '../managers/expense_manager.dart';
-import '../managers/language_manager.dart'; // Importe o language manager
+import '../managers/language_manager.dart';
+
 import '../models/expense_item.dart';
+
 import '../widgets/expense_list.dart';
-import 'financial_summary_screen.dart';
 import '../widgets/new_expense_item_dialog.dart';
+
+import 'financial_summary_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

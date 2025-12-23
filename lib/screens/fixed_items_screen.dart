@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart'; 
+
 import '../models/expense_item.dart';
 import '../models/custom_field.dart';
+
 import '../widgets/fixed_item_form.dart';
-import '../l10n/app_localizations.dart'; 
 
 class FixedItemsScreen extends StatefulWidget {
   final ExpenseItem item;

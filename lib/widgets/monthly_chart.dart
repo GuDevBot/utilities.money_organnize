@@ -1,9 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
+import '../l10n/app_localizations.dart';
+
 import '../models/expense_item.dart';
 import '../models/custom_field.dart';
-import '../l10n/app_localizations.dart';
 
 class MonthlyChart extends StatelessWidget {
   final List<ExpenseItem> items;

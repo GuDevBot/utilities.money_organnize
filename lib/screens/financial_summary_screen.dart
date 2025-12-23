@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../l10n/app_localizations.dart'; 
+
 import '../managers/expense_manager.dart';
+
 import '../widgets/summary_card.dart';
 import '../widgets/monthly_chart.dart';
-import '../l10n/app_localizations.dart'; 
 
 class FinancialSummaryScreen extends StatelessWidget {
   const FinancialSummaryScreen({super.key});

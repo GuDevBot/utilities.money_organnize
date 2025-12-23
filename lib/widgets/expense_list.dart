@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../managers/expense_manager.dart';
-import '../screens/expense_detail_screen.dart';
+
 import '../l10n/app_localizations.dart';
+
+import '../managers/expense_manager.dart';
+
+import '../screens/expense_detail_screen.dart';
+
 
 class ExpenseList extends StatelessWidget {
   const ExpenseList({super.key});
