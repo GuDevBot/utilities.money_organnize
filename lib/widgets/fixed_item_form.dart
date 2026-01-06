@@ -11,7 +11,7 @@ class FixedItemForm extends StatefulWidget {
     CustomFieldType type,
     int recurrencePeriod,
     PeriodicityUnit recurrenceUnit,
-    double interestRate, // Novo parâmetro
+    double interestRate,
   )
   onAdd;
 
@@ -69,9 +69,9 @@ class _FixedItemFormState extends State<FixedItemForm> {
       final key = _keyController.text.trim();
       final value = double.parse(_valueController.text.replaceAll(',', '.'));
       final period = int.parse(_recurrencePeriodController.text);
-      final interest = double.parse(
-        _interestController.text.replaceAll(',', '.'),
-      );
+
+      final interest =
+          double.tryParse(_interestController.text.replaceAll(',', '.')) ?? 0.0;
 
       widget.onAdd(key, value, _selectedType, period, _selectedUnit, interest);
 
@@ -104,6 +104,7 @@ class _FixedItemFormState extends State<FixedItemForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // 1. SELETOR DE TIPO (CUSTO / GANHO)
               Row(
                 children: [
                   Expanded(
@@ -139,12 +140,56 @@ class _FixedItemFormState extends State<FixedItemForm> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 16),
+
+              // 2. CAMPOS DE NOME E VALOR (Restaurado!)
               Row(
                 children: [
-                  // JUROS ocupa metade da linha
                   Expanded(
-                    flex: 5, // Dá um pouco mais de espaço
+                    flex: 3,
+                    child: TextFormField(
+                      controller: _keyController,
+                      decoration: InputDecoration(
+                        labelText: l10n.name,
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (v) =>
+                          v == null || v.isEmpty ? l10n.requiredField : null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _valueController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.baseValue,
+                        prefixText: 'R\$ ',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (v) =>
+                          (v == null ||
+                              v.isEmpty ||
+                              double.tryParse(v.replaceAll(',', '.')) == null)
+                          ? l10n.invalidValue
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // 3. JUROS E FREQUÊNCIA (O novo design otimizado)
+              Row(
+                children: [
+                  Expanded(
+                    flex: 5,
                     child: TextFormField(
                       controller: _interestController,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -152,16 +197,15 @@ class _FixedItemFormState extends State<FixedItemForm> {
                         signed: true,
                       ),
                       decoration: InputDecoration(
-                        labelText: l10n.interestRate, // "Juros/Taxa (%)"
+                        labelText: l10n.interestRate,
                         hintText: '+10',
                         border: OutlineInputBorder(),
-                        isDense: true, // Ajuda a economizar altura vertical
+                        isDense: true,
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
-                  const SizedBox(width: 16), // Espaço de respiro
-                  // FREQUÊNCIA ocupa a outra metade
+                  const SizedBox(width: 16),
                   Expanded(
                     flex: 6,
                     child: Container(
@@ -244,87 +288,10 @@ class _FixedItemFormState extends State<FixedItemForm> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: _interestController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.interestRate,
-                        hintText: '+10 ou -5',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 12,
-                        ),
-                      ),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    l10n.every,
-                    style: TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 50,
-                    child: TextFormField(
-                      controller: _recurrencePeriodController,
-                      textAlign: TextAlign.center,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(vertical: 10),
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      validator: (v) {
-                        final n = int.tryParse(v ?? '');
-                        return (n == null || n <= 0) ? '?' : null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: DropdownButtonFormField<PeriodicityUnit>(
-                      value: _selectedUnit,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 10,
-                        ),
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: PeriodicityUnit.days,
-                          child: Text(l10n.days),
-                        ),
-                        DropdownMenuItem(
-                          value: PeriodicityUnit.months,
-                          child: Text(l10n.months),
-                        ),
-                        DropdownMenuItem(
-                          value: PeriodicityUnit.years,
-                          child: Text(l10n.years),
-                        ),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _selectedUnit = v);
-                      },
-                    ),
-                  ),
-                ],
-              ),
+
               const SizedBox(height: 12),
+
+              // 4. PREVIEW E BOTÃO SALVAR
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(

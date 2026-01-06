@@ -123,7 +123,7 @@ class _FixedItemsScreenState extends State<FixedItemsScreen> {
             const SizedBox(height: 32),
             const Divider(),
             Text(l10n.addNew, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            
+
             FixedItemForm(onAdd: _addFixedField),
             const SizedBox(height: 40),
           ],

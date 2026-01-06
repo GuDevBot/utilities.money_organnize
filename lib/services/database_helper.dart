@@ -12,7 +12,7 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('financial_tracker_v2.db'); // Mudei o nome para forçar criação nova
+    _database = await _initDB('financial_tracker_v2.db');
     return _database!;
   }
 
