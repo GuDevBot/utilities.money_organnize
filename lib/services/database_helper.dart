@@ -10,6 +10,11 @@ class DatabaseHelper {
 
   DatabaseHelper._init();
 
+  Future<void> deleteAll() async {
+    final db = await instance.database;
+    await db.delete('expense_items');
+  }
+
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDB('financial_tracker_v2.db');

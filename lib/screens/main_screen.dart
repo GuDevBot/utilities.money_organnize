@@ -21,11 +21,11 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _selectedIndex = 0; 
+  int _selectedIndex = 0;
 
   final List<Widget> _widgetOptions = <Widget>[
-    const ExpenseList(), 
-    const FinancialSummaryScreen(), 
+    const ExpenseList(),
+    const FinancialSummaryScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -43,7 +43,10 @@ class _MainScreenState extends State<MainScreen> {
             id: DateTime.now().toString(),
             name: name,
           );
-          Provider.of<ExpenseManager>(context, listen: false).addExpenseItem(newItem);
+          Provider.of<ExpenseManager>(
+            context,
+            listen: false,
+          ).addExpenseItem(newItem);
         },
       ),
     );
@@ -53,9 +56,13 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     // Pega as traduções atuais
     final l10n = AppLocalizations.of(context)!;
-    
+
+    final expenseManager = Provider.of<ExpenseManager>(context, listen: false);
+
     // Título dinâmico
-    final title = _selectedIndex == 0 ? l10n.myActivities : l10n.generalPerformance;
+    final title = _selectedIndex == 0
+        ? l10n.myActivities
+        : l10n.generalPerformance;
 
     return Scaffold(
       appBar: AppBar(
@@ -63,36 +70,105 @@ class _MainScreenState extends State<MainScreen> {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
-          // MENU DE IDIOMAS
-          PopupMenuButton<Locale>(
-            icon: const Icon(Icons.language),
-            onSelected: (Locale locale) {
-              Provider.of<LanguageManager>(context, listen: false).changeLanguage(locale);
+          PopupMenuButton<String>(
+            // Mudei para String para caber mais opções
+            icon: const Icon(Icons.settings), // Mudei o ícone para engrenagem
+            onSelected: (String value) {
+              if (value == 'pt') {
+                Provider.of<LanguageManager>(
+                  context,
+                  listen: false,
+                ).changeLanguage(const Locale('pt', 'BR'));
+              } else if (value == 'en') {
+                Provider.of<LanguageManager>(
+                  context,
+                  listen: false,
+                ).changeLanguage(const Locale('en', ''));
+              } else if (value == 'export') {
+                expenseManager.exportDatabase(context);
+              } else if (value == 'import') {
+                // Confirmação de segurança antes de importar
+                showDialog(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Importar Backup'),
+                    content: const Text(
+                      'Isso apagará os dados atuais e substituirá pelo backup. Deseja continuar?',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(l10n.cancel),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          expenseManager.importDatabase(context);
+                        },
+                        child: const Text('Importar'),
+                      ),
+                    ],
+                  ),
+                );
+              }
             },
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<Locale>>[
-              const PopupMenuItem<Locale>(
-                value: Locale('pt', 'BR'),
-                child: Row(children: [Text('🇧🇷 Português')]),
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+              const PopupMenuItem<String>(
+                value: 'pt',
+                child: Row(
+                  children: [
+                    Icon(Icons.language, size: 20),
+                    SizedBox(width: 8),
+                    Text('Português'),
+                  ],
+                ),
               ),
-              const PopupMenuItem<Locale>(
-                value: Locale('en', ''),
-                child: Row(children: [Text('🇺🇸 English')]),
+              const PopupMenuItem<String>(
+                value: 'en',
+                child: Row(
+                  children: [
+                    Icon(Icons.language, size: 20),
+                    SizedBox(width: 8),
+                    Text('English'),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'export',
+                child: Row(
+                  children: [
+                    Icon(Icons.upload, size: 20),
+                    SizedBox(width: 8),
+                    Text('Exportar Backup'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<String>(
+                value: 'import',
+                child: Row(
+                  children: [
+                    Icon(Icons.download, size: 20),
+                    SizedBox(width: 8),
+                    Text('Importar Backup'),
+                  ],
+                ),
               ),
             ],
           ),
         ],
       ),
-      
-      body: _widgetOptions.elementAt(_selectedIndex), 
 
-      floatingActionButton: _selectedIndex == 0 
+      body: _widgetOptions.elementAt(_selectedIndex),
+
+      floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton.extended(
               onPressed: _openNewItemDialog,
               label: Text(l10n.newActivity), // Texto traduzido
               icon: const Icon(Icons.add),
             )
-          : null, 
-          
+          : null,
+
       bottomNavigationBar: BottomNavigationBar(
         items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(

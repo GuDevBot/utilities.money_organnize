@@ -60,4 +60,28 @@ class ExpenseItem {
     }
     return total;
   }
+
+  // Método para Exportação (Inclui os filhos 'customFields')
+  Map<String, dynamic> toExportJson() {
+    return {
+      'id': id,
+      'name': name,
+      'customFields': customFields.map((f) => f.toMap(id)).toList(),
+    };
+  }
+
+  // Método para Importação
+  static ExpenseItem fromExportJson(Map<String, dynamic> map) {
+    final item = ExpenseItem(
+      id: map['id'],
+      name: map['name'],
+    );
+    
+    if (map['customFields'] != null) {
+      item.customFields = (map['customFields'] as List)
+          .map((fMap) => CustomField.fromMap(fMap))
+          .toList();
+    }
+    return item;
+  }
 }
